@@ -1,5 +1,5 @@
 import { lstatSync, readdirSync, realpathSync, rmSync, statSync } from 'node:fs';
-import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { basename, dirname, isAbsolute, join, normalize, relative, resolve, sep } from 'node:path';
 
 const PROTECTED_NAMES = new Set([
   'sessions', 'projects', 'skills', 'plugins', 'profiles',
@@ -19,9 +19,15 @@ export function validateRetentionDays(value, fallback = 7) {
   return days;
 }
 
+function canonicalPath(path) {
+  const resolved = resolve(path);
+  const real = realPath(resolved);
+  return real ? normalize(real) : resolved;
+}
+
 export function isInside(parent, child) {
-  const parentPath = resolve(parent);
-  const childPath = resolve(child);
+  const parentPath = canonicalPath(parent);
+  const childPath = canonicalPath(child);
   const rel = relative(parentPath, childPath);
   return rel !== '' && rel !== '..' && !rel.startsWith('..' + sep) && !isAbsolute(rel);
 }
@@ -142,13 +148,13 @@ function assertSafeToDelete(target, path) {
   const st = lstatSync(path);
   if (st.isSymbolicLink()) throw new Error('符号链接不处理');
   const real = realPath(path);
-  if (!real || resolve(real) !== resolve(path)) throw new Error('路径解析不一致，已拒绝删除');
+  if (!real || canonicalPath(real) !== canonicalPath(path)) throw new Error('路径解析不一致，已拒绝删除');
   if (target.kind === 'tool-results') {
     if (basename(path) !== 'tool-results' || !isInside(target.roots[0], path)) {
       throw new Error('tool-results 路径层级不合法');
     }
-    let cursor = resolve(path);
-    const projectsRoot = resolve(target.roots[0]);
+    const projectsRoot = canonicalPath(target.roots[0]);
+    let cursor = canonicalPath(path);
     while (cursor !== projectsRoot) {
       const st = lstatSync(cursor);
       if (st.isSymbolicLink()) throw new Error('tool-results 父路径包含符号链接');
@@ -156,7 +162,7 @@ function assertSafeToDelete(target, path) {
       if (parent === cursor) throw new Error('tool-results 父路径越界');
       cursor = parent;
     }
-  } else if (target.kind !== 'stale-logs' && !target.roots.some((root) => resolve(root) === resolve(path) || isInside(root, path))) {
+  } else if (target.kind !== 'stale-logs' && !target.roots.some((root) => canonicalPath(root) === canonicalPath(path) || isInside(root, path))) {
     throw new Error('路径超出目标根目录');
   }
 }

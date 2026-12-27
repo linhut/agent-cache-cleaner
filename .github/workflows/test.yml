@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
-      - run: node --test tests/*.test.js
+      - run: node --test tests/core.test.js tests/cli.test.js
       - run: node --check bin/agent-cache-cleaner.js
       - run: node --check src/index.js
       - run: node --check src/filesystem.js

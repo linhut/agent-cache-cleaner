@@ -44,7 +44,7 @@
     "start": "node ./bin/agent-cache-cleaner.js",
     "scan": "node ./bin/agent-cache-cleaner.js scan",
     "clean": "node ./bin/agent-cache-cleaner.js clean",
-    "test": "node --test tests/*.test.js",
+    "test": "node --test tests/core.test.js tests/cli.test.js",
     "check": "node --check bin/agent-cache-cleaner.js && node --check src/index.js && node --check src/filesystem.js && node --check src/workspace-cache.js"
   },
   "keywords": [

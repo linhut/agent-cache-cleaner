@@ -1,0 +1,81 @@
+{
+  "name": "agent-cache-cleaner",
+  "version": "0.1.0",
+  "description": "Agent 垃圾清理大师：跨 Agent 缓存扫描、分级清理与过程缓存目录管理",
+  "type": "module",
+  "main": "dsh/index.js",
+  "bin": {
+    "agent-cache-cleaner": "./bin/agent-cache-cleaner.js",
+    "agent-clean": "./bin/agent-cache-cleaner.js"
+  },
+  "exports": {
+    ".": "./dsh/index.js",
+    "./core": "./src/index.js",
+    "./client": "./dsh/client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-settings-plugins"
+      ],
+      "platform": "web"
+    }
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "dsh/",
+    "docs/",
+    "cordis.patch.yml",
+    "SKILL.md",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node ./bin/agent-cache-cleaner.js",
+    "scan": "node ./bin/agent-cache-cleaner.js scan",
+    "clean": "node ./bin/agent-cache-cleaner.js clean",
+    "test": "node --test tests/*.test.js",
+    "check": "node --check bin/agent-cache-cleaner.js && node --check src/index.js && node --check src/filesystem.js && node --check src/workspace-cache.js"
+  },
+  "keywords": [
+    "agent",
+    "cache-cleaner",
+    "disk-cleanup",
+    "deepseek-harness",
+    "dsh-plugin",
+    "workbuddy",
+    "claude-code",
+    "codex",
+    "cli"
+  ],
+  "author": "Jose AI",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/linhut/agent-cache-cleaner.git"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": ">=4",
+    "@deepseek-ai/dsh-tools": ">=0.1.0",
+    "@deepseek-ai/schemastery": ">=3.18.0",
+    "@deepseek-ai/dsh-client-ui-settings-plugins": ">=0.1.2-rc.1"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-tools": {
+      "optional": true
+    },
+    "@deepseek-ai/schemastery": {
+      "optional": true
+    }
+  }
+}

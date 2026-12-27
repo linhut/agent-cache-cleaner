@@ -1,0 +1,4 @@
+# dsh bundle layer: Agent 垃圾清理大师 (agent-cache-cleaner)
+- insert:
+    - id: agent-cache-cleaner
+      name: agent-cache-cleaner
